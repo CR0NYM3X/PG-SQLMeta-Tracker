@@ -116,15 +116,67 @@ CALL fdw.sp_orchestrate_remote_tasks(p_verbose => TRUE);
 
 ```
 
-### 📊 Monitoreo en Tiempo Real
 
-Mientras el orquestador trabaja, consulta el avance exacto desde cualquier otra sesión:
 
+### Tablas usadas 
+
+ 
 ```sql
--- Avance global del job y tiempo estimado restante
-SELECT * FROM fdw.vw_jobs_progress ORDER BY job_id DESC LIMIT 5;
+-- =========================================================================================
+-- 1. TOPOLOGÍA, SALUD Y DESCUBRIMIENTO DE INFRAESTRUCTURA (fdw)
+-- =========================================================================================
+SELECT * FROM fdw.cat_servers LIMIT 10;                  -- Inventario maestro de instancias remotas (IP, puerto, motor, ambiente y credencial).
+SELECT * FROM fdw.cat_server_health LIMIT 10;            -- Bitácora particionada de conectividad TCP y acceso SQL por servidor.
+SELECT * FROM fdw.cat_db_health LIMIT 10;                -- Bitácora particionada de disponibilidad individual (SELECT 1) por base de datos.
+SELECT * FROM fdw.cat_databases LIMIT 10;                -- Catálogo diario particionado de bases de datos activas descubiertas en cada servidor.
+SELECT * FROM fdw.cat_versions LIMIT 10;                 -- Histórico diario particionado de versiones exactas del motor detectadas por servidor.
 
--- Workers activos en este instante en el servidor
-SELECT * FROM fdw.vw_active_workers;
+-- =========================================================================================
+-- 2. SEGURIDAD, CATÁLOGO DE QUERIES Y AGENDAS (fdw)
+-- =========================================================================================
+SELECT * FROM fdw.cat_dbms LIMIT 10;                     -- Motores soportados por la plataforma (POSTGRESQL, SQLSERVER, etc.).
+SELECT * FROM fdw.cat_logins LIMIT 10;                   -- Bóveda Zero-Trust de credenciales cifradas con AES-256 (pgcrypto).
+SELECT * FROM fdw.cat_queries LIMIT 10;                  -- Diccionario de consultas recolectoras, versiones soportadas, timeouts y paginación.
+SELECT * FROM fdw.cat_query_schedules LIMIT 10;          -- Reglas INCLUDE/EXCLUDE que asignan queries a ciclos, ambientes, servidores o BDs.
+SELECT * FROM fdw.cat_schedules LIMIT 10;                -- Catálogo de frecuencias de ejecución (DAILY, WEEKLY, MONTHLY, ON_DEMAND, etc.).
 
-``` 
+-- =========================================================================================
+-- 3. DEFINICIÓN DINÁMICA DE METADATOS DESTINO (fdw)
+-- =========================================================================================
+SELECT * FROM fdw.cat_target_columns LIMIT 10;           -- Definición ordenada de columnas y tipos de dato para crear tablas y recibir dblink/FDW.
+SELECT * FROM fdw.cat_target_tables LIMIT 10;            -- Catálogo de tablas destino (define si particiona en prttb y si mantiene snapshot vigente).
+
+-- =========================================================================================
+-- 4. CONTROL DE ORQUESTACIÓN, WORKERS Y BITÁCORAS DE EJECUCIÓN (fdw)
+-- =========================================================================================
+SELECT * FROM fdw.config LIMIT 10;                       -- Parámetros globales del motor (workers máximos, timeouts, retención y modo TCP).
+SELECT * FROM fdw.job_tasks LIMIT 10;                    -- Cola transaccional de cada tarea individual despachada a un worker pg_background.
+SELECT * FROM fdw.jobs LIMIT 10;                         -- Cabecera maestra de cada corrida del orquestador (Discovery o Recolección).
+SELECT * FROM fdw.log_exec_query LIMIT 10;               -- Bitácora particionada con filas insertadas, errores y SQL enmascarado por ejecución/lote.
+SELECT * FROM fdw.log_snapshot_consolidation LIMIT 10;   -- Progreso por etapa de la consolidación atómica hacia las tablas vigentes.
+
+-- =========================================================================================
+-- 5. VISTAS OPERATIVAS DE MONITOREO EN VIVO (fdw)
+-- =========================================================================================
+select * from fdw.vw_log_exec_query LIMIT 10;            -- Auditoría legible de ejecuciones con IP, nombre de query, tabla destino y duración.
+select * from fdw.vw_log_fetch_summary LIMIT 10;         -- Resumen consolidado por corrida paginada (total de lotes, filas y estatus global).
+select * from fdw.vw_query_schedules LIMIT 10;           -- Vista legible de todas las reglas de agenda activas y su alcance (servidor/BD).
+select * from fdw.vw_job_tasks  LIMIT 10;                -- Detalle en vivo de tareas por job (estatus, PID del worker, duración y error).
+select * from fdw.vw_jobs_progress LIMIT 10;             -- Tablero ejecutivo con porcentaje de avance de recolección, snapshots y tiempo restante.
+select * from fdw.vw_active_workers LIMIT 10;            -- Procesos bgworker pg_background activos en este segundo y tiempo restante de timeout.
+select * from fdw.vw_snapshot_progress LIMIT 10;         -- Avance detallado tabla por tabla durante la actualización de fotografías vigentes.
+
+-- =========================================================================================
+-- 6. MOTOR AUTÓNOMO DE PARTICIONAMIENTO (prttb)
+-- =========================================================================================
+SELECT * FROM prttb.ctl_partition_policy LIMIT 10;       -- Políticas de intervalo (HOURLY/DAILY/MONTHLY), retención y pre-creación por tabla.
+SELECT * FROM prttb.log_partition_management LIMIT 10;   -- Bitácora de particiones creadas, purgadas por antigüedad y heartbeats de mantenimiento.
+
+-- =========================================================================================
+-- 7. AUDITORÍA DML FORENSE Y CONTROL DE EXCLUSIONES (audit)
+-- =========================================================================================
+SELECT * FROM audit.dml_inventory;                       -- Catálogo de tablas críticas bajo monitoreo DML y estado de sus triggers.
+select * from audit.excluded_users_dml ;                 -- Lista blanca de usuarios de BD cuyas operaciones DML se excluyen de auditoría.
+select * from audit.excluded_apps_dml ;                  -- Lista blanca de aplicaciones (application_name) excluidas del registro DML.
+
+```
