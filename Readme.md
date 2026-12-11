@@ -83,24 +83,20 @@ Cuando administras decenas, cientos o **miles de instancias** de bases de datos 
 Ejecuta los scripts del núcleo en orden estricto sobre tu base de datos central:
 
 ```bash
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/01_pg_prttb.sql
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/02_audit_2.sql
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/03_schema_fdw.sql
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/04_scheduled_tasks.sql
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/05_orchestrator.sql
-
+--- Aqui viene todo empaquitado los archivos del 01 al 05 
+psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/install_SQLMETA_Tracker.sql
 ```
 
 ### 3. Carga de Catálogos de Recolección
 
-Instala las consultas preconstruidas para los motores que administras:
+Instala las consultas colectoras de datos para los motores que administras:
 
 ```bash
 # Catálogo para SQL Server
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/mssql/00_install_all.sql
+psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/mssql/23_migrate_mssql_sp_configure_audit.sql
 
 # Catálogo para PostgreSQL
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/psql/00_install_all.sql
+psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/psql/02_psql_pg_settings.sql
 
 ```
 
