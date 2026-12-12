@@ -4917,7 +4917,8 @@ REVOKE EXECUTE ON PROCEDURE fdw.sp_consolidate_current_snapshots(BIGINT, INT, BO
 
 -------- Instalacion de auditorias para tablas sencibles 
 SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_servers',              p_pk_col :='id_server',        p_events :='all');
-SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_logins',               p_pk_col :='id_credential',    p_events :='all');
+
+-- SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_logins',               p_pk_col :='id_credential',    p_events :='all'); -- Bajo su riesgo ya que puede guardar las contraseñas en texto plano.
 SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_queries',              p_pk_col :='id_query',         p_events :='all');
 SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_target_columns',       p_pk_col :='id_column',        p_events :='all');
 SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_target_tables',        p_pk_col :='id_target_table',  p_events :='all');
