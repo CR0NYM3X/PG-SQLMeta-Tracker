@@ -4926,5 +4926,5 @@ SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_dbms',     
 SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_query_schedules',      p_pk_col :='id_query_schedule',p_events :='all');
 SELECT audit.pg_deploy_audit_dml( p_schema :='fdw',   p_table :='cat_schedules',            p_pk_col :='id_schedule',      p_events :='all');
 SELECT audit.pg_deploy_audit_dml( p_schema :='prttb', p_table :='ctl_partition_policy',     p_pk_col :='id_policy',        p_events :='all');
-SELECT audit.pg_deploy_audit_dml( p_schema :='prttb', p_table :='log_partition_management', p_pk_col :='id_log',           p_events :='all');
 
+COMMIT;
