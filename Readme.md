@@ -52,7 +52,7 @@ Cuando administras decenas, cientos o **miles de instancias** de bases de datos 
 
 ### 💡 Inspiración y Arquitectura
 * **[pg-bg-orchestrator](https://github.com/CR0NYM3X/pg-bg-orchestrator):** Patrones de despacho paralelo asíncrono, válvulas de concurrencia y control de procesos huérfanos mediante `pg_background`.
-* **[pg-csql-maint](https://github.com/CR0NYM3X/pg-csql-maint):** Buenas prácticas de gobernanza operativa, observabilidad en vivo y diseño orientado a producción continua.
+* **[pg-csql-maint](https://github.com/CR0NYM3X/pg-csql-maint):** Proyecti de mantenimientos para servidores PaaS.
 
 ---
 
@@ -83,13 +83,13 @@ Cuando administras decenas, cientos o **miles de instancias** de bases de datos 
 Ejecuta los scripts del núcleo en orden estricto sobre tu base de datos central:
 
 ```bash
---- Aqui viene todo empaquitado los archivos del 01 al 05 
+--- Aqui vienen empaquetados los archivos del 01 al 05 
 psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/install_SQLMETA_Tracker.sql
 ```
 
 ### 3. Carga de Catálogos de Recolección
 
-Instala las consultas colectoras de datos para los motores que administras:
+Instala al gusto las consultas colectoras de datos para los motores que administras:
 
 ```bash
 # Catálogo para SQL Server
