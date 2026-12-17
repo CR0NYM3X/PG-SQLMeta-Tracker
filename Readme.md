@@ -53,7 +53,7 @@ Cuando administras decenas, cientos o **miles de instancias** de bases de datos 
 
 ### 💡 Inspiración y Arquitectura
 * **[pg-bg-orchestrator](https://github.com/CR0NYM3X/pg-bg-orchestrator):** Patrones de despacho paralelo asíncrono, válvulas de concurrencia y control de procesos huérfanos mediante `pg_background`.
-* **[pg-csql-maint](https://github.com/CR0NYM3X/pg-csql-maint):** Proyecti de mantenimientos para servidores PaaS.
+* **[pg-csql-maint](https://github.com/CR0NYM3X/pg-csql-maint):** Proyecto de mantenimientos (Analize, Vacuum, Vacuum Full y Reindex) para servidores PaaS.
 
 ---
 
