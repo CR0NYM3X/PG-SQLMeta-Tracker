@@ -85,3 +85,16 @@ GRANT SELECT ON mysql.role_edges TO 'user_test'@'<host>';
 
 -- Visibilidad global de sesiones y bloqueos InnoDB + estado de binlog
 GRANT PROCESS, BACKUP_ADMIN ON *.* TO 'user_test'@'<host>';
+
+
+
+-- Lectura para mysql_unused_indexes, mysql_table_io_waits, mysql_binlog_status y mysql_roles_edges
+GRANT SELECT ON sys.schema_unused_indexes TO 'user_test'@'<host>';
+GRANT SELECT ON performance_schema.table_io_waits_summary_by_table TO 'user_test'@'<host>';
+GRANT SELECT ON performance_schema.log_status TO 'user_test'@'<host>';
+GRANT SELECT ON mysql.role_edges TO 'user_test'@'<host>';
+
+-- Privilegio PROCESS (processlist global e innodb_trx) y BACKUP_ADMIN (performance_schema.log_status en MySQL 8.0+)
+GRANT PROCESS, BACKUP_ADMIN ON *.* TO 'user_test'@'<host>';
+
+
