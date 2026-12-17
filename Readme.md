@@ -4,14 +4,15 @@
 
 
 # PG-SQLMeta-Tracker
-**Centralized, Agentless & High-Concurrency Metadata Inventory Engine for PostgreSQL & SQL Server**
+**Centralized, Agentless & High-Concurrency Metadata Inventory Engine for PostgreSQL, SQL Server & MySQL**
 
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13%2B-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![SQL Server](https://img.shields.io/badge/SQL_Server-2012%2B-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
+[![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)]()
 [![Zero Agents](https://img.shields.io/badge/Agents_Required-ZERO-00C853?style=for-the-badge)]()
 [![Security](https://img.shields.io/badge/Vault-AES--256_Zero--Trust-1E293B?style=for-the-badge)]()
 
-*Administra, audita y gobierna miles de instancias PostgreSQL y SQL Server desde un solo nodo central, sin instalar agentes en tus servidores productivos.*
+*Administra, audita y gobierna miles de instancias PostgreSQL, SQL Server y MySQL desde un solo nodo central, sin instalar agentes en tus servidores productivos.*
 
 </div>
 
@@ -32,7 +33,7 @@ Cuando administras decenas, cientos o **miles de instancias** de bases de datos 
 
 | Característica | Impacto Real en tu Operación |
 | :--- | :--- |
-| **🚫 100% Agentless** | No instalas nada en los servidores remotos. Todo se ejecuta desde el nodo central vía `dblink` (PostgreSQL) y `tds_fdw` (SQL Server). |
+| **🚫 100% Agentless** | No instalas nada en los servidores remotos. Todo se ejecuta desde el nodo central vía `dblink` (PostgreSQL) ,`tds_fdw` (SQL Server) y `mysql_fdw` (MySQL). |
 | **🚀 Concurrencia Real Multi-Hilo** | Orquesta decenas de trabajadores en paralelo mediante `pg_background`, con límites de protección por servidor para nunca saturar producción. |
 | **🛡️ Embudo *Fail-Fast* (Anti-Cuellos de Botella)** | Antes de lanzar consultas pesadas, filtra servidores caídos en segundos (TCP -> SQL -> DB), evitando perder tiempo en nodos inalcanzables. |
 | **📸 Doble Vista: Vigente + Histórica** | Mantiene una tabla ligera con la **foto actual** de hoy para consultas instantáneas y un histórico particionado automáticamente para auditorías y tendencias. |
