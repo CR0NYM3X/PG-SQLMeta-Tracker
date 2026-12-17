@@ -51,7 +51,7 @@ SELECT * FROM fdw.fn_provision_target_table(
     p_verbose       => TRUE
 );
 
--- 4. Registrar la Consulta en fdw.cat_queries (Exclusiva MySQL 8.0+ por introducción de Roles)
+-- 4. Registrar la Consulta en fdw.cat_queries (Columnas en minúsculas para pushdown limpio en mysql_fdw 1.2)
 INSERT INTO fdw.cat_queries (
     id_dbms,
     id_target_table,
@@ -71,13 +71,13 @@ VALUES (
     'mysql_roles_edges',
 $q_roles$
 SELECT
-    FROM_HOST,
-    FROM_USER,
-    TO_HOST,
-    TO_USER,
-    WITH_ADMIN_OPTION
+    from_host,
+    from_user,
+    to_host,
+    to_user,
+    with_admin_option
 FROM mysql.role_edges
-ORDER BY TO_USER, TO_HOST, FROM_USER, FROM_HOST
+ORDER BY to_user, to_host, from_user, from_host
 $q_roles$,
     'SERVER',
     0,
