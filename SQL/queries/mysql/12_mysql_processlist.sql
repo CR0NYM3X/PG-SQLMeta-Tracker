@@ -16,7 +16,7 @@ VALUES (
     'processlist',
     TRUE,
     TRUE,
-    'MySQL: Fotografía de sesiones y consultas activas en tiempo real (usuario, host, BD, comando, tiempo, estado y SQL) desde information_schema.processlist (SERVER-level)'
+    'MySQL: Fotografía de sesiones y consultas activas en tiempo real (process_id, usuario, host, BD, comando, tiempo, estado y SQL) desde information_schema.processlist (SERVER-level)'
 )
 ON CONFLICT (target_schema, target_table) DO UPDATE
 SET is_partitioned       = EXCLUDED.is_partitioned,
@@ -25,6 +25,7 @@ SET is_partitioned       = EXCLUDED.is_partitioned,
     is_active            = TRUE;
 
 -- 2. Registrar las 8 Columnas de Negocio Homologadas en fdw.cat_target_columns
+--    (Se usa process_id para evitar colisión con la columna técnica id de la tabla destino)
 DELETE FROM fdw.cat_target_columns
 WHERE id_target_table = (
     SELECT id_target_table
@@ -36,14 +37,14 @@ INSERT INTO fdw.cat_target_columns (id_target_table, column_order, column_name, 
 SELECT t.id_target_table, v.ord, v.col, v.dtype
 FROM fdw.cat_target_tables t
 CROSS JOIN (VALUES
-    (1, 'id',      'BIGINT'),
-    (2, 'user',    'VARCHAR(32)'),
-    (3, 'host',    'VARCHAR(261)'),
-    (4, 'db',      'VARCHAR(64)'),
-    (5, 'command', 'VARCHAR(16)'),
-    (6, 'time',    'INT'),
-    (7, 'state',   'VARCHAR(64)'),
-    (8, 'info',    'TEXT')
+    (1, 'process_id', 'BIGINT'),
+    (2, 'user',       'VARCHAR(32)'),
+    (3, 'host',       'VARCHAR(261)'),
+    (4, 'db',         'VARCHAR(64)'),
+    (5, 'command',    'VARCHAR(16)'),
+    (6, 'time',       'INT'),
+    (7, 'state',      'VARCHAR(64)'),
+    (8, 'info',       'TEXT')
 ) AS v(ord, col, dtype)
 WHERE t.target_schema = 'mysql' AND t.target_table = 'processlist';
 
@@ -74,7 +75,7 @@ VALUES (
     'mysql_processlist',
 $q_plist$
 SELECT
-    id,
+    id AS process_id,
     user,
     host,
     db,
