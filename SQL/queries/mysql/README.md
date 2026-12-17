@@ -94,6 +94,8 @@ GRANT SELECT ON performance_schema.table_io_waits_summary_by_table TO 'user_test
 GRANT SELECT ON performance_schema.log_status TO 'user_test'@'<host>';
 GRANT SELECT ON mysql.role_edges TO 'user_test'@'<host>';
 
+GRANT SELECT ON performance_schema.table_io_waits_summary_by_index_usage TO 'sysvertex'@'10.28.230.123';
+
 -- Privilegio PROCESS (processlist global e innodb_trx) y BACKUP_ADMIN (performance_schema.log_status en MySQL 8.0+)
 GRANT PROCESS, BACKUP_ADMIN ON *.* TO 'user_test'@'<host>';
 
