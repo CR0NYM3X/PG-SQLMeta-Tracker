@@ -18,6 +18,14 @@
 
 ---
 
+**¿Qué es?**
+Es un **recolector centralizado de inventarios y auditorías diarias** para tus bases de datos (PostgreSQL, SQL Server, MySQL, etc.).
+
+**¿Para qué sirve y qué problema soluciona?**
+Reúne en un solo lugar la fotografía exacta de todos tus servidores (versiones, bases de datos, discos y esquemas) cada 24 horas, **eliminando el trabajo manual** de revisarlos uno por uno, dependiendo de tus necesidad tu decides que quieres guardar.
+
+---
+
 ## 🎯 El Problema que Resuelve
 
 Cuando administras decenas, cientos o **miles de instancias** de bases de datos repartidas en sucursales, centros de datos o nubes híbridas, la visibilidad se pierde:
@@ -25,8 +33,7 @@ Cuando administras decenas, cientos o **miles de instancias** de bases de datos 
 * Instalar agentes externos en cada servidor productivo es lento, costoso y abre brechas de seguridad.
 * Los scripts secuenciales tradicionales tardan **horas** y se quedan colgados cuando un servidor remoto no responde.
 
-**PG-SQLMeta-Tracker** convierte a **PostgreSQL** en un orquestador central autónomo que descubre, valida salud, extrae metadatos en paralelo y consolida fotografías vigentes e históricas de toda tu infraestructura en cuestión de minutos.
-
+ 
 ---
 
 ## ⚡ ¿Por Qué Elegir PG-SQLMeta-Tracker?
