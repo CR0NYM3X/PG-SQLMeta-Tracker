@@ -75,10 +75,13 @@ Instala al gusto las consultas colectoras para los motores que administras:
 
 ```bash
 # Catálogo para SQL Server
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/mssql/23_migrate_mssql_sp_configure_audit.sql
+psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/mssql/32_migrate_mssql_users.sql
 
 # Catálogo para PostgreSQL
 psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/psql/02_psql_pg_settings.sql
+
+# Catálogo para MySQL
+psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/psql/01_mysql_global_variables.sql
 ```
 
 ---
@@ -90,10 +93,23 @@ psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/psql/02_psql_pg_se
 SET fdw.vault_key = 'TU_LLAVE_MAESTRA_SEGURA';
 
 -- 2. Descubrir y certificar salud de servidores y bases de datos
-CALL fdw.sp_orchestrate_discovery(p_verbose => TRUE);
+CALL fdw.sp_orchestrate_discovery(
+    -- p_server_ids   => '{1,2}'::INT[],
+    p_max_workers  => 4,
+    p_force_rescan => TRUE,
+    p_verbose      => TRUE
+);
 
 -- 3. Ejecutar la recolección agendada del día y consolidar fotografías vigentes
-CALL fdw.sp_orchestrate_remote_tasks(p_verbose => TRUE);
+CALL fdw.sp_orchestrate_remote_tasks(
+    p_run_date              => CURRENT_DATE,
+   -- p_server_ids            =>  ARRAY[57],
+    --p_schedule_code  => 'WEEKLY',
+    p_max_workers           => 4,
+    p_require_healthy       => TRUE,
+    p_consolidate_snapshots => TRUE,
+    p_verbose               => TRUE
+);
 ```
 
 > 💡 **¿Nube PaaS o escala masiva (+6,000 servidores)?**  
