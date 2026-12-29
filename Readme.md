@@ -67,7 +67,13 @@ Ejecuta el instalador consolidado sobre tu base de datos central:
 
 ```bash
 # Incluye empaquetados los módulos 01 al 06 (prttb, audit, pg_tcpcheck, schema_fdw, scheduled_tasks y orchestrator)
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/install_SQLMETA_Tracker.sql
+psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f SQL/install_SQLMETA_Tracker.sql
+
+# Instalación de drivers de manejadores 
+psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f SQL/Drivers/01_driver_postgresql.sql
+psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f SQL/Drivers/02_driver_sqlserver.sql
+psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f SQL/Drivers/03_driver_mysql.sql
+
 ```
 
 ### 3. Carga de Catálogos de Recolección
@@ -75,13 +81,13 @@ Instala al gusto las consultas colectoras para los motores que administras:
 
 ```bash
 # Catálogo para SQL Server
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/mssql/32_migrate_mssql_users.sql
+psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f SQL/queries/mssql/32_migrate_mssql_users.sql
 
 # Catálogo para PostgreSQL
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/psql/02_psql_pg_settings.sql
+psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f SQL/queries/psql/02_psql_pg_settings.sql
 
 # Catálogo para MySQL
-psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f SQL/queries/psql/01_mysql_global_variables.sql
+psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f SQL/queries/psql/01_mysql_global_variables.sql
 ```
 
 ---
@@ -154,14 +160,14 @@ agents/
     └── os_disk_io.sql
 ```
 
-#### Paso 1: Configurar el Servidor Central (`db_test`)
+#### Paso 1: Configurar el Servidor Central (`centraldata`)
 1. Despliega el gateway y las tablas destino:
    ```bash
-   psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f agents/sp_ingest_agent_payload.sql
-   psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f agents/Tables_queries/sizes_disks.sql
-   psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f agents/Tables_queries/os_server_info.sql
-   psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f agents/Tables_queries/os_resources.sql
-   psql -U postgres -d db_test -v ON_ERROR_STOP=1 -f agents/Tables_queries/os_disk_io.sql
+   psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f agents/sp_ingest_agent_payload.sql
+   psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f agents/Tables_queries/sizes_disks.sql
+   psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f agents/Tables_queries/os_server_info.sql
+   psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f agents/Tables_queries/os_resources.sql
+   psql -U postgres -d centraldata -v ON_ERROR_STOP=1 -f agents/Tables_queries/os_disk_io.sql
    ```
 2. Crea el usuario de servicio y dale **únicamente** acceso de ejecución al gateway (puedes usar el nombre que defina tu organización):
    ```sql
@@ -177,10 +183,10 @@ agents/
    host    all             all             127.0.0.1/32            trust
 
    # Producción recomendada:
-   host    db_test         svc_os_agent    10.28.230.0/24          scram-sha-256
+   host    centraldata         svc_os_agent    10.28.230.0/24          scram-sha-256
    ```
    ```bash
-   psql -d db_test -c "SELECT pg_reload_conf();"
+   psql -d centraldata -c "SELECT pg_reload_conf();"
    ```
 4. Consulta el `id_server` asignado al servidor Linux:
    ```sql
@@ -200,7 +206,7 @@ agents/
    cat << 'EOF' > /Agents/agent.env
    PG_HOST="IP_SERVIDOR_CENTRAL"
    PG_PORT="5432"
-   PG_DB="db_test"
+   PG_DB="centraldata"
    PG_USER="svc_os_agent"
    SERVER_ID="58"
    EOF
@@ -208,7 +214,7 @@ agents/
    ```
 3. Configura `~/.pgpass` (obligatorio en producción con permisos estrictos `0600` o PostgreSQL lo ignora):
    ```bash
-   echo "IP_SERVIDOR_CENTRAL:5432:db_test:svc_os_agent:TU_PASSWORD_SEGURO" >> ~/.pgpass
+   echo "IP_SERVIDOR_CENTRAL:5432:centraldata:svc_os_agent:TU_PASSWORD_SEGURO" >> ~/.pgpass
    chmod 600 ~/.pgpass
    ```
 4. Da permisos de ejecución a los scripts:
@@ -227,7 +233,7 @@ Programa en `crontab -e`:
 0 6 * * * /Agents/run_agent.sh >> /var/log/vanguard_agent.log 2>&1
 ```
 
-#### Paso 4: Validar en la Base de Datos Central (`db_test`)
+#### Paso 4: Validar en la Base de Datos Central (`centraldata`)
 ```sql
 -- 1. Confirmar ingesta inmediata en tablas históricas (his_*)
 SELECT * FROM psql.his_sizes_disks    ORDER BY date_insert DESC LIMIT 10;
